@@ -238,6 +238,21 @@ li {
     display: block;
 }
 
+/* Mermaid Diagram Styling Container */
+.mermaid-box {
+    background-color: #1a252f;
+    padding: 1.5rem;
+    border-radius: 6px;
+    margin: 1.5rem 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    overflow-x: auto;
+}
+
+.mermaid {
+    display: flex;
+    justify-content: center;
+}
+
 .project-card {
     background: #ffffff;
     padding: 2.5rem;
