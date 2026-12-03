@@ -16,46 +16,99 @@
                 <a href="resume.html">Resume</a>
                 <a href="goals.html">Career Goals</a>
                 <a href="projects.html">Projects</a>
+                <a href="capstone.html">Capstone</a>
+                <a href="astrophotography.html">Astrophotography</a>
             </div>
         </nav>
     </header>
     <main class="content-container">
         <section class="bio-section">
-            <h2>Biography & Engineering Philosophy</h2>
+            <h2>Biography &amp; Engineering Philosophy</h2>
             <div class="bio-grid">
                 <div class="bio-text">
                     <p>I'm currently an undergrad at Georgia Tech pursuing a B.S. in Electrical Engineering with a Minor in Quantum Sciences and Technology. I'm genuinely obsessed with the baseline physics that make solid-state hardware and modern microelectronics tick. For me, it's not enough to know that a circuit works; I want to understand exactly why it was designed that way in the first place.</p>
                     <p>By prioritizing that kind of intuitive understanding, I've found it much easier to troubleshoot edge cases and track down weird architectural bugs. More importantly, it makes me a highly adaptable teammate when it comes time to integrate into fast-paced engineering teams building complex, commercially viable hardware.</p>
                 </div>
-                <div class="bio-image-box">
-                    <img src="assets/trevor-fullbody.jpg" alt="Full body engineering professional portrait of Trevor Johnson">
+                <div class="bio-organic-box">
+                    <svg class="organic-portrait-svg" viewBox="0 0 768 1024" role="img" aria-label="Trevor Johnson outdoors by a forested river">
+                        <defs>
+                            <!-- Organic contour that keeps the river, trees, and Trevor while cleanly masking out the bottom-left edge -->
+                            <clipPath id="organic-about-clip">
+                                <path d="M 225,36
+                                         C 365,-10 585,12 688,108
+                                         C 778,192 764,378 756,568
+                                         C 750,722 762,882 722,974
+                                         C 684,1022 478,1018 338,1008
+                                         C 254,1002 224,956 210,884
+                                         C 192,792 178,708 164,616
+                                         C 148,510 144,412 152,306
+                                         C 160,196 154,60 225,36 Z" />
+                            </clipPath>
+                        </defs>
+                        <!-- Subtle organic accent halo behind the clipped photo -->
+                        <path class="organic-accent-ring"
+                              d="M 238,24
+                                 C 378,-16 598,8 700,104
+                                 C 784,186 770,378 762,568
+                                 C 756,724 764,884 726,980
+                                 C 686,1026 482,1020 342,1010
+                                 C 258,1004 226,958 214,888
+                                 C 196,796 184,712 170,620
+                                 C 154,514 150,414 158,308
+                                 C 166,198 166,46 238,24 Z"
+                              fill="none"
+                              stroke="rgba(52, 152, 219, 0.42)"
+                              stroke-width="6" />
+                        <image href="assets/trevor-outdoors.jpg"
+                               x="0" y="0" width="768" height="1024"
+                               preserveAspectRatio="xMidYMid slice"
+                               clip-path="url(#organic-about-clip)" />
+                    </svg>
                 </div>
             </div>
         </section>
         <hr class="section-divider">
         <section class="hobbies-section">
-            <h2>Technical Interests: Deep Space Astrophotography</h2>
+            <div class="section-header-row">
+                <h2>Technical Interests: Deep Space Astrophotography</h2>
+                <a href="astrophotography.html" class="btn btn-compact">View Full-Scale Gallery &rarr;</a>
+            </div>
             <p>Outside of cleanrooms and robotic testbeds, my biggest technical hobby is deep-space astrophotography. Capturing distant galaxies and nebulae means dealing with some incredibly tight physical and optical tolerances. You have to nail your polar alignment, perfectly track the Earth's rotation, and carefully calibrate sensors to get a clean signal-to-noise ratio out of minimal light exposures.</p>
             <p>Honestly, it's a lot like my engineering coursework. Managing hardware failures in the field, tracking thermal noise on imaging sensors, and compiling multi-spectral datasets has done wonders for my patience and problem-solving skills.</p>
-            
-            <div class="astrophotography-gallery">
-                <div class="gallery-card">
-                    <img src="assets/markarian-chain.jpg" alt="Deep space exposure of Markarian's Chain galaxy cluster">
+
+            <div class="astrophotography-gallery protected-media-zone">
+                <a href="astrophotography.html#markarian-chain" class="gallery-card gallery-card-link">
+                    <div class="protected-thumb-wrap">
+                        <img src="assets/markarian-chain.jpg" alt="Deep space exposure of Markarian's Chain galaxy cluster" draggable="false">
+                        <div class="media-shield" aria-hidden="true"></div>
+                    </div>
                     <div class="card-caption">Markarian's Chain Cluster</div>
-                </div>
-                <div class="gallery-card">
-                    <img src="assets/na-nebula.jpg" alt="Hydrogen-alpha exposure of the North American Nebula">
+                </a>
+                <a href="astrophotography.html#na-nebula" class="gallery-card gallery-card-link">
+                    <div class="protected-thumb-wrap">
+                        <img src="assets/na-nebula.jpg" alt="Hydrogen-alpha exposure of the North American Nebula" draggable="false">
+                        <div class="media-shield" aria-hidden="true"></div>
+                    </div>
                     <div class="card-caption">North American Nebula (NGC 7000)</div>
-                </div>
-                <div class="gallery-card">
-                    <img src="assets/eagle-nebula.jpg" alt="Narrowband imaging of the Pillars of Creation inside the Eagle Nebula">
+                </a>
+                <a href="astrophotography.html#eagle-nebula" class="gallery-card gallery-card-link">
+                    <div class="protected-thumb-wrap">
+                        <img src="assets/eagle-nebula.jpg" alt="Narrowband imaging of the Pillars of Creation inside the Eagle Nebula" draggable="false">
+                        <div class="media-shield" aria-hidden="true"></div>
+                    </div>
                     <div class="card-caption">The Eagle Nebula (M16)</div>
-                </div>
+                </a>
             </div>
         </section>
     </main>
     <footer>
         <p>Trevor Johnson &copy; 2026 | Georgia Tech ECE 1100 ePortfolio</p>
     </footer>
+    <script>
+        document.querySelectorAll('.protected-media-zone').forEach(function(zone) {
+            zone.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+            zone.addEventListener('dragstart', function(e) { e.preventDefault(); });
+        });
+    </script>
 </body>
 </html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capstone Project | Trevor Johnson</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">Trevor Johnson</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Me</a>
+                <a href="resume.html">Resume</a>
+                <a href="goals.html">Career Goals</a>
+                <a href="projects.html">Projects</a>
+                <a href="capstone.html" class="active">Capstone</a>
+                <a href="astrophotography.html">Astrophotography</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="capstone-hero">
+        <div class="capstone-hero-inner">
+            <div class="capstone-badges">
+                <span class="cap-badge cap-badge-primary">ECE 4013 / 4014 Senior Design</span>
+                <span class="cap-badge cap-badge-status">Status: Architecture Locked (Fall 2026) &rarr; Silicon Build (Spring 2027)</span>
+            </div>
+            <h1>Always-On Analog Vibration Anomaly Detector</h1>
+            <p class="capstone-lead">A sub-100 &mu;W mixed-signal motor monitor built on a floating-gate SoC FPAA. Instead of burning battery digitizing healthy machines all day, the chip watches vibrations continuously in analog silicon and only wakes up a microcontroller when a real fault shows up.</p>
+            <div class="capstone-meta-line">
+                <span><strong>Team MSP</strong> (Mixed Signal Processing)</span>
+                <span>&bull;</span>
+                <span><strong>Advisor:</strong> Dr. Jennifer Hasler (Georgia Tech CADSP Lab)</span>
+                <span>&bull;</span>
+                <span><strong>Role:</strong> Project Lead &amp; Analog Signal Chain Co-Lead</span>
+            </div>
+            <div class="capstone-stats">
+                <div class="cap-stat">
+                    <div class="cap-stat-val">&lt; 50 &mu;W</div>
+                    <div class="cap-stat-label">Target Always-On Analog Power (&lt; 100 &mu;W max spec)</div>
+                </div>
+                <div class="cap-stat">
+                    <div class="cap-stat-val">&ge; 10&times;</div>
+                    <div class="cap-stat-label">Lower Power vs. ULP MCU (31.6&times; projected at 38 &mu;W)</div>
+                </div>
+                <div class="cap-stat">
+                    <div class="cap-stat-val">~2 Years</div>
+                    <div class="cap-stat-label">Projected CR2032 Coin-Cell Life (vs. 22.9 days digital)</div>
+                </div>
+                <div class="cap-stat">
+                    <div class="cap-stat-val">Zero ADCs</div>
+                    <div class="cap-stat-label">In the Always-On Detection Path</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="content-container capstone-container">
+        <section class="cap-section">
+            <h2>Why Bother Doing This in Analog?</h2>
+            <p>Industrial motors, HVAC blowers, pumps, and compressors spend almost their entire operating life running fine. When something does start to go wrong—usually rotor imbalance or a worn rolling-element bearing—catching it early prevents seized shafts and expensive unplanned downtime.</p>
+            <p>The catch with battery-powered vibration sensors today is that they spend over 80% of their battery watching healthy equipment. A conventional microcontroller node has to continuously clock an ADC at several kilohertz, pull data into memory, and run FFTs just to conclude that nothing is wrong. If it streams raw vibration data over BLE or Wi-Fi to the cloud instead, radio power jumps into the 50–500 mW range and sensitive plant data leaves the floor.</p>
+            <p>At the circuit level, digital architectures also run straight into the memory wall: an 8-bit integer multiply-accumulate takes roughly 0.1–0.2 pJ, while just fetching the weight from SRAM burns 5–15 pJ (25–75&times; more). Our premise is straightforward: keep the always-on monitoring loop completely analog, compute directly where the weights live, and leave the digital processor asleep until an actual fault occurs.</p>
+        </section>
+
+        <section class="cap-section">
+            <h2>System Architecture: Sensor to Wakeup Interrupt</h2>
+            <p>We are building the prototype on Dr. Jennifer Hasler's floating-gate System-on-Chip Field-Programmable Analog Array platform (Georgia Tech RASP 3.0 / Okika OTC2902K). The chip gives us 56 Computational Analog Blocks (CABs) for continuous-time signal processing alongside 42 Configurable Logic Blocks (CLBs) and an integrated 16-bit MSP430 microcontroller that stay dormant during normal operation.</p>
+
+            <div class="cap-figure-card">
+                <img src="assets/capstone/signal-chain.png" alt="SoC FPAA always-on vibration anomaly detection architecture and single-device benchtop test harness">
+                <div class="cap-figure-caption">
+                    <strong>System Architecture &amp; Benchtop Harness:</strong> Continuous-time analog path (blue) handles filtering, envelope extraction, and classification with zero ADCs, waking the dormant MSP430 (dashed right) only on a hardware fault interrupt.
+                </div>
+            </div>
+
+            <div class="cap-flow-grid">
+                <div class="cap-flow-step">
+                    <span class="step-num">01</span>
+                    <h3>Passive Piezo Front End</h3>
+                    <p>A piezoelectric transducer mounted directly on the motor housing turns mechanical strain into a native analog voltage (10 Hz to 5 kHz) with zero quiescent sensor bias power—unlike digital MEMS accelerometers that burn 100–500 &mu;W just clocking out samples.</p>
+                </div>
+                <div class="cap-flow-step">
+                    <span class="step-num">02</span>
+                    <h3>Analog Filter Bank &amp; Envelopes</h3>
+                    <p>Inside the CAB fabric, a bank of programmable analog bandpass filters splits the vibration spectrum into targeted bands, and analog envelope detectors convert each band into a slowly varying DC energy voltage.</p>
+                </div>
+                <div class="cap-flow-step">
+                    <span class="step-num">03</span>
+                    <h3>In-Memory VMM + WTA Classifier</h3>
+                    <p>Those band voltages feed a single-layer floating-gate Vector-Matrix Multiplier wired straight into a Winner-Take-All (WTA) circuit. Multiplication and summation happen physically via Ohm's Law and Kirchhoff's Current Law.</p>
+                </div>
+                <div class="cap-flow-step">
+                    <span class="step-num">04</span>
+                    <h3>Dormant Digital Wakeup</h3>
+                    <p>The on-chip MSP430 and CLBs stay in deep sleep (LPM4, &lt; 2 &mu;W target) while the motor is healthy. Only when the WTA picks a fault class does a hardware IRQ wake the MSP430 in under 1 ms to log and flag the alert.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="cap-section">
+            <h2>How the Physics Does the Classification</h2>
+            <p>A common question is how a single-layer analog classifier without hidden layers can reliably separate real motor faults. The answer comes from how mechanical defects show up in frequency space:</p>
+            <ul class="cap-list">
+                <li><strong>Rotor imbalance</strong> creates a clear low-frequency spike right at the shaft's rotational speed (<code>1&times; f_r</code>, around 30–60 Hz for a typical 1,800–3,600 RPM motor).</li>
+                <li><strong>Rolling-element bearing wear</strong> excites much higher-frequency structural resonances and ball-pass harmonics (BPFO / BPFI) spanning roughly 400 Hz to 4.5 kHz.</li>
+            </ul>
+            <p>Because those two regimes sit cleanly apart, six logarithmically spaced CAB bandpass filters (centered near 45 Hz, 120 Hz, 350 Hz, 900 Hz, 2.0 kHz, and 4.0 kHz) produce a compact 6-element energy vector that separates <em>Healthy</em>, <em>Imbalance</em>, and <em>Worn Bearing</em> without needing a 256-point digital FFT.</p>
+
+            <div class="cap-figure-card">
+                <img src="assets/capstone/spectral-bands.png" alt="Six log-spaced analog bandpass filter responses aligned against rotor imbalance and bearing wear frequency regimes">
+                <div class="cap-figure-caption">
+                    <strong>Spectral Allocation:</strong> Six log-spaced CAB bandpass filters spanning 10 Hz to 5 kHz separate low-frequency rotor imbalance (B1) from high-frequency bearing defect harmonics (B4–B6).
+                </div>
+            </div>
+
+            <p>On the silicon side, the SoC FPAA uses nonvolatile pFET floating-gate transistors inside its Manhattan routing fabric as both switches and programmable weights ("routing as computation"). Each signed weight is stored as trapped charge across a differential floating-gate pair (<code>W_ij &prop; G_ij+ &minus; G_ij&minus;</code>) biased in subthreshold weak inversion (<code>V_DD = 2.5 V</code>). The summed column currents compete directly in a current-mode Winner-Take-All block—acting like an analog Softmax without intermediate op-amp activation stages or data converters. This builds directly on Dr. Hasler's published 23 &mu;W acoustic FPAA work (George et al., 2016) and the single-layer VMM+WTA universal approximator result (Hasler &amp; Shah, 2018).</p>
+
+            <div class="cap-figure-card">
+                <img src="assets/capstone/crossbar-porting.png" alt="Single-layer floating-gate crossbar VMM, analog Winner-Take-All circuit, and Scilab/Xcos porting flow onto the SoC FPAA">
+                <div class="cap-figure-caption">
+                    <strong>Crossbar &amp; Porting Flow:</strong> Pretrained vibration weights are adapted offline in Scilab/Xcos (<code>x2c</code>), mapped onto differential floating-gate pFETs, and programmed by the on-chip MSP430 before it drops into LPM4 sleep.
+                </div>
+            </div>
+        </section>
+
+        <section class="cap-section">
+            <h2>Power Budget &amp; Coin-Cell Projection</h2>
+            <p>Using subthreshold biasing currents consistent with prior RASP 3.0 silicon measurements at <code>V_DD = 2.5 V</code>, our always-on analog budget breaks down to roughly <strong>38 &mu;W</strong>: six second-order CAB bandpass filters (~18 &mu;W total), six envelope detectors (~9 &mu;W), a 6&times;3 differential floating-gate VMM (~6 &mu;W), and a 3-input WTA comparator (~5 &mu;W). Even at our conservative 100 &mu;W upper specification limit, that is more than an order of magnitude below a commercial ultra-low-power microcontroller (~1.2 mW running a 10 kS/s 12-bit ADC and duty-cycled fixed-point FFTs).</p>
+
+            <div class="cap-figure-card">
+                <img src="assets/capstone/power-comparison.png" alt="Always-on power consumption and projected CR2032 coin-cell battery life comparing SoC FPAA against ULP MCU and cloud streaming nodes">
+                <div class="cap-figure-caption">
+                    <strong>Power &amp; Battery Life Model:</strong> On a standard 220 mAh, 3 V CR2032 coin cell (ignoring self-discharge at 25 &deg;C, &lt;0.1% fault duty cycle), 38 &mu;W projects to ~2.0 years versus 22.9 days on a local ULP MCU and 13.2 hours for continuous wireless streaming.
+                </div>
+            </div>
+
+            <p>Because development boards hide chip power behind USB-to-serial bridges, LEDs, and LDO regulators, we are building an isolated supply-rail metrology harness (precision shunts + INA228 20-bit current monitors) to measure the FPAA core rail directly and compare it fairly against an offline-characterized commercial ULP MCU (TI MSP430FR5994 / STM32U5) running the cheapest digital classifier that matches our accuracy (&ge; 90% detection rate, &le; 5% false alarm rate, &lt; 1.0 s latency).</p>
+        </section>
+
+        <section class="cap-section">
+            <h2>Real Tradeoffs &amp; Engineering Constraints</h2>
+            <p>Keeping this grounded means being upfront about what we cut and what makes analog silicon tricky:</p>
+            <div class="cap-tradeoff-grid">
+                <div class="cap-tradeoff-card">
+                    <h3>Eliminating the Standalone FPGA</h3>
+                    <p>Early in Fall 2026 we looked at pairing an 8T SRAM CiM simulation with an Artix-7/Zynq FPGA. Advising made the math obvious: an idle FPGA draws ~1 W—four orders of magnitude above our analog target. Moving entirely onto the SoC FPAA eliminated both the FPGA power wall and intermediate ADCs/DACs.</p>
+                </div>
+                <div class="cap-tradeoff-card">
+                    <h3>Offline Weight Programming (20–30 min)</h3>
+                    <p>Programming ~100–150 floating-gate weights via Fowler-Nordheim tunneling and hot-electron injection with verify loops takes 20–30 minutes. Weights are adapted from pretrained vibration models (CWRU bearing dataset + benchtop motor recordings) and flashed during setup rather than trained live on-chip.</p>
+                </div>
+                <div class="cap-tradeoff-card">
+                    <h3>56-CAB Ceiling &amp; Analog Mismatch</h3>
+                    <p>With 56 CABs available, we capped the scope at 4–6 spectral bands and 3 classes (Healthy, Imbalance, Worn Bearing), with off-chip passive RC prefiltering as a contingency. Subthreshold <code>&Delta;V_TH</code> mismatch and thermal drift are handled with differential FG pairs, per-cell calibration, and a planned 15–45 &deg;C thermal sweep.</p>
+                </div>
+                <div class="cap-tradeoff-card">
+                    <h3>Unconfirmed Commercial Rail Specs</h3>
+                    <p>The commercial Okika OTC2902K board ($2,499 list) does not publish full quiescent rail numbers publicly. Verifying core rail power on Week 1 is our first gate—with Dr. Hasler's proven CADSP Lab RASP 3.0 silicon (23 &mu;W precedent) as our direct academic backup.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="cap-section">
+            <h2>Where the Project Stands Today</h2>
+            <p>As of December 2026, we have wrapped up the ECE 4013 proposal and architecture phase and are heading into the 14-week ECE 4014 hardware build and validation semester (Spring 2027).</p>
+            <div class="cap-status-grid">
+                <div class="cap-status-card status-done">
+                    <h3>Completed &mdash; Fall 2026 (ECE 4013)</h3>
+                    <ul>
+                        <li>Ran a 10-proposal edge-AI trade study; selected industrial vibration monitoring and eliminated the 1 W FPGA path.</li>
+                        <li>Aligned system scope with Dr. Hasler: passive piezo front end, single-layer VMM+WTA, dormant on-chip MSP430/CLB wakeup, and pretrained weight adaptation.</li>
+                        <li>Completed subthreshold power modeling (38 &mu;W estimate), 6-band spectral allocation, BOM ($2,995 commercial / $496 with lab silicon loan), and single-device benchtop test plan.</li>
+                        <li>Delivered the final Team MSP proposal and architecture presentation.</li>
+                    </ul>
+                </div>
+                <div class="cap-status-card status-next">
+                    <h3>Next Up &mdash; Spring 2027 (ECE 4014)</h3>
+                    <ul>
+                        <li>Confirm OTC2902K / RASP 3.0 board access, verify quiescent core rail current, and ramp on the open-source Scilab/Xcos (<code>x2c</code>) toolchain.</li>
+                        <li>Build the enclosed benchtop motor/fan rig with injectable faults (clip-on eccentric imbalance mass and swapped worn bearing).</li>
+                        <li>Compile CAB bandpass filters, envelope detectors, and 6&times;3 FG VMM+WTA; calibrate floating-gate offsets to &lt; 1% target current error.</li>
+                        <li>Implement MSP430 LPM4 wakeup logging, build the INA228 rail metrology PCB, benchmark the ULP MCU offline, and run 300+ randomized trials for the April 2027 Capstone Expo.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="cap-section cap-team-section">
+            <h2>Team MSP</h2>
+            <p>Our five-person team splits the analog silicon path and the digital/metrology co-design across one EE and four CmpE seniors, advised by <strong>Dr. Jennifer Hasler</strong> (CADSP/ICE Lab, Georgia Tech):</p>
+            <div class="cap-team-grid">
+                <div class="cap-member">
+                    <strong>Trevor Johnson (EE)</strong>
+                    <span>Project Lead &amp; Analog Signal Chain Co-Lead (CAB filters, VMM+WTA silicon calibration, thermal testing)</span>
+                </div>
+                <div class="cap-member">
+                    <strong>Marcello Palucci (CmpE)</strong>
+                    <span>Analog Signal Chain Co-Lead (envelope detectors, piezo front end, motor/fan fault rig)</span>
+                </div>
+                <div class="cap-member">
+                    <strong>Giancarlo Gonzalez (CmpE)</strong>
+                    <span>Digital &amp; MCU Baseline Co-Lead (ULP MCU DSP benchmark, MSP430 IRQ wakeup firmware)</span>
+                </div>
+                <div class="cap-member">
+                    <strong>Max Zhu (CmpE)</strong>
+                    <span>Power Metrology &amp; Digital Verification Co-Lead (INA228 rail harness PCB, CLB logic)</span>
+                </div>
+                <div class="cap-member">
+                    <strong>Alfonso Landaverde (CmpE)</strong>
+                    <span>Toolchain &amp; Model Mapping Lead (Scilab/Xcos flow, pretrained vibration weight mapping)</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Trevor Johnson &copy; 2026 | Georgia Tech ECE 4013/4014 Capstone &mdash; Team MSP</p>
+    </footer>
+</body>
+</html>
