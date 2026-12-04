@@ -1,1 +1,1 @@
-# ece-portfolio
+# Trevor Johnson Portfolio
