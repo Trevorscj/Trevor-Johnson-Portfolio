@@ -100,6 +100,33 @@
                 </a>
             </div>
         </section>
+
+        <hr class="section-divider">
+
+        <section class="presentation-section" id="ece3450-presentation">
+            <h2>Where Astrophotography Meets Semiconductor Physics</h2>
+            <p>Most people think of astrophotography as purely visual, but under the hood it's a practical semiconductor device problem. For my Georgia Tech <strong>ECE 3450 (Semiconductor Devices)</strong> presentation, I broke down how my own deep-sky rig turns sub-photon-per-second starlight into clean images—connecting silicon's 1.12 eV bandgap, 0.16 attoamp photocurrents, and 2 fF charge integration directly to Bi<sub>2</sub>Te<sub>3</sub> Peltier cooling (&minus;10 &deg;C, cutting dark current by over 20&times;) and noise-reduction physics.</p>
+            <p>That same mindset carries straight into my VLSI and mixed-signal engineering work: whether I'm debugging subthreshold analog circuits or trying to pull faint spiral arms out of a Bortle 2 sky, the answers always live in the underlying device physics.</p>
+
+            <div class="deck-viewer protected-media-zone" id="ece3450-deck" tabindex="0" aria-label="ECE 3450 Capturing Starlight with Silicon slide deck">
+                <div class="deck-stage">
+                    <img id="deck-slide-img" src="assets/ece3450-slides/slide-01.jpg" alt="ECE 3450 Presentation Slide 1: Capturing Starlight with Silicon" draggable="false">
+                    <div class="media-shield" aria-hidden="true"></div>
+                    <button type="button" class="deck-arrow deck-prev" id="deck-prev-overlay" aria-label="Previous slide">&#10094;</button>
+                    <button type="button" class="deck-arrow deck-next" id="deck-next-overlay" aria-label="Next slide">&#10095;</button>
+                </div>
+                <div class="deck-controls">
+                    <div class="deck-nav-group">
+                        <button type="button" class="deck-btn" id="deck-prev-btn">&larr; Prev</button>
+                        <span class="deck-counter" id="deck-counter">1 / 15</span>
+                        <button type="button" class="deck-btn" id="deck-next-btn">Next &rarr;</button>
+                    </div>
+                    <div class="deck-slide-title" id="deck-slide-title">Capturing Starlight with Silicon</div>
+                    <button type="button" class="deck-btn deck-fs-btn" id="deck-fs-btn" aria-label="Toggle fullscreen">Fullscreen</button>
+                </div>
+                <div class="deck-dots" id="deck-dots" role="tablist" aria-label="Jump to slide"></div>
+            </div>
+        </section>
     </main>
     <footer>
         <p>Trevor Johnson &copy; 2026 | Georgia Tech ECE 1100 ePortfolio</p>
@@ -109,6 +136,97 @@
             zone.addEventListener('contextmenu', function(e) { e.preventDefault(); });
             zone.addEventListener('dragstart', function(e) { e.preventDefault(); });
         });
+
+        (function () {
+            const slideTitles = [
+                "Capturing Starlight with Silicon",
+                "The Challenge: Catching Ancient, Faint Light",
+                "My Imaging Rig: From the Night Sky to Silicon",
+                "My Three Telescope Geometries",
+                "Markarian's Chain: Galaxies & Diffraction Spikes",
+                "Silicon Photodiodes at the Attoamp Limit",
+                "Turning Attoamps into Millivolts: Charge Integration",
+                "The Peltier TEC Cooler: A Semiconductor Heat Pump",
+                "Inside the Photodiode: Warm (+25°C) vs. Chilled (−10°C)",
+                "The Payoff: Dark Current Halves Every ~6°C",
+                "Three Noise Sources — All Tied Back to Device Physics",
+                "Beating Noise: Stacking Cuts Relative Noise by 1/√N",
+                "M101 Pinwheel Galaxy: Why More Integration Time Matters",
+                "Bortle Zones: Dark Skies & 3 nm Narrowband Filters",
+                "Summary: From Silicon Devices to the Night Sky"
+            ];
+
+            const total = slideTitles.length;
+            let current = 1;
+
+            const deck = document.getElementById('ece3450-deck');
+            const img = document.getElementById('deck-slide-img');
+            const counter = document.getElementById('deck-counter');
+            const titleEl = document.getElementById('deck-slide-title');
+            const dotsWrap = document.getElementById('deck-dots');
+            const fsBtn = document.getElementById('deck-fs-btn');
+
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+            function slideSrc(n) { return 'assets/ece3450-slides/slide-' + pad(n) + '.jpg'; }
+
+            // Build dot buttons
+            for (let i = 1; i <= total; i++) {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'deck-dot' + (i === 1 ? ' active' : '');
+                dot.setAttribute('aria-label', 'Go to slide ' + i + ': ' + slideTitles[i - 1]);
+                dot.title = i + '. ' + slideTitles[i - 1];
+                dot.addEventListener('click', function () { goTo(i); });
+                dotsWrap.appendChild(dot);
+            }
+
+            function goTo(n) {
+                if (n < 1) n = total;
+                if (n > total) n = 1;
+                current = n;
+                img.src = slideSrc(current);
+                img.alt = 'ECE 3450 Presentation Slide ' + current + ': ' + slideTitles[current - 1];
+                counter.textContent = current + ' / ' + total;
+                titleEl.textContent = slideTitles[current - 1];
+
+                const dots = dotsWrap.querySelectorAll('.deck-dot');
+                dots.forEach(function (d, idx) {
+                    d.classList.toggle('active', idx + 1 === current);
+                });
+
+                // Preload next slide for instant transitions
+                const preload = new Image();
+                preload.src = slideSrc(current < total ? current + 1 : 1);
+            }
+
+            document.getElementById('deck-prev-btn').addEventListener('click', function () { goTo(current - 1); });
+            document.getElementById('deck-next-btn').addEventListener('click', function () { goTo(current + 1); });
+            document.getElementById('deck-prev-overlay').addEventListener('click', function () { goTo(current - 1); });
+            document.getElementById('deck-next-overlay').addEventListener('click', function () { goTo(current + 1); });
+
+            deck.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    e.preventDefault();
+                    goTo(current + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    goTo(current - 1);
+                }
+            });
+
+            fsBtn.addEventListener('click', function () {
+                if (!document.fullscreenElement) {
+                    if (deck.requestFullscreen) deck.requestFullscreen();
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                }
+            });
+
+            document.addEventListener('fullscreenchange', function () {
+                fsBtn.textContent = document.fullscreenElement === deck ? 'Exit Fullscreen' : 'Fullscreen';
+            });
+        })();
     </script>
 </body>
 </html>
