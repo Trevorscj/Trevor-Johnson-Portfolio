@@ -22,21 +22,69 @@
         </nav>
     </header>
     <main class="content-container">
-        <section class="resume-header">
-            <h2>Professional Resume</h2>
-            <p>Check out my industry experience in semiconductor engineering and industrial automation below. You can also download the PDF directly if you prefer to view it locally.</p>
-            <a href="assets/Johnson_Resume_1100.pdf" download class="btn download-btn">Download PDF Resume</a>
+        <section class="resume-section" id="one-page-resume">
+            <div class="resume-header">
+                <div class="resume-header-text">
+                    <h2>One-Page Resume</h2>
+                    <p>A concise one-page overview of my semiconductor engineering experience, Senior Design capstone, technical projects, and leadership.</p>
+                </div>
+                <div class="resume-actions">
+                    <a href="assets/Johnson_Resume_1100.pdf" download="Trevor_Johnson_Resume_OnePage.pdf" class="btn download-btn">Download One-Page PDF</a>
+                    <a href="#full-resume" class="btn btn-outline-dark">Full Resume / CV &darr;</a>
+                </div>
+            </div>
+            <div class="pdf-viewer-container">
+                <object data="assets/Johnson_Resume_1100.pdf" type="application/pdf" width="100%" height="920px">
+                    <iframe src="assets/Johnson_Resume_1100.pdf" width="100%" height="920px" style="border: none;">
+                        <p>Your web browser does not support inline PDF viewing. Please use the download link above to inspect the one-page resume.</p>
+                    </iframe>
+                </object>
+            </div>
         </section>
-        <div class="pdf-viewer-container">
-            <object data="assets/Johnson_Resume_1100.pdf" type="application/pdf" width="100%" height="850px">
-                <iframe src="assets/Johnson_Resume_1100.pdf" width="100%" height="850px" style="border: none;">
-                    <p>Your web browser does not support inline PDF viewing. Please use the download link above to inspect my document.</p>
-                </iframe>
-            </object>
-        </div>
+
+        <hr class="section-divider">
+
+        <section class="resume-section" id="full-resume">
+            <div class="resume-header">
+                <div class="resume-header-text">
+                    <h2>Full Resume / CV</h2>
+                    <p>Prefer more detail? View or download the expanded two-page version with additional project depth, research, and leadership experience.</p>
+                </div>
+                <div class="resume-actions">
+                    <button type="button" class="btn" id="toggle-full-resume-btn" aria-expanded="false" aria-controls="full-resume-viewer">Show Full Resume Preview</button>
+                    <a href="assets/Trevor_Johnson_Full_Resume.pdf" download="Trevor_Johnson_Full_Resume.pdf" class="btn download-btn">Download Full Resume PDF</a>
+                </div>
+            </div>
+            <div class="pdf-viewer-container full-resume-viewer" id="full-resume-viewer" hidden>
+                <object data="assets/Trevor_Johnson_Full_Resume.pdf" type="application/pdf" width="100%" height="920px">
+                    <iframe src="assets/Trevor_Johnson_Full_Resume.pdf" width="100%" height="920px" style="border: none;">
+                        <p>Your web browser does not support inline PDF viewing. Please use the download link above to inspect the full resume.</p>
+                    </iframe>
+                </object>
+            </div>
+        </section>
     </main>
     <footer>
         <p>Trevor Johnson &copy; 2026 | Georgia Tech ECE 1100 ePortfolio</p>
     </footer>
+    <script>
+        (function () {
+            const btn = document.getElementById('toggle-full-resume-btn');
+            const viewer = document.getElementById('full-resume-viewer');
+            if (!btn || !viewer) return;
+            btn.addEventListener('click', function () {
+                const isHidden = viewer.hasAttribute('hidden');
+                if (isHidden) {
+                    viewer.removeAttribute('hidden');
+                    btn.textContent = 'Hide Full Resume Preview';
+                    btn.setAttribute('aria-expanded', 'true');
+                } else {
+                    viewer.setAttribute('hidden', '');
+                    btn.textContent = 'Show Full Resume Preview';
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

@@ -369,7 +369,47 @@ li {
 }
 
 .resume-header h2 {
+    margin-bottom: 0.45rem;
+}
+
+.resume-header-text {
+    flex: 1;
+    min-width: 280px;
+}
+
+.resume-header-text p {
     margin-bottom: 0;
+    text-align: left;
+    color: #475569;
+}
+
+.resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.resume-actions .btn {
+    margin: 0;
+    cursor: pointer;
+    border: none;
+    font-size: 0.95rem;
+}
+
+.btn-outline-dark {
+    background-color: transparent;
+    color: #1a252f;
+    border: 2px solid #1a252f !important;
+}
+
+.btn-outline-dark:hover {
+    background-color: #1a252f;
+    color: #ffffff;
+}
+
+.full-resume-viewer {
+    margin-top: 1rem;
 }
 
 .download-btn {
