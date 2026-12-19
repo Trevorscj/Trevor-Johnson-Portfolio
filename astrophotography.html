@@ -28,6 +28,12 @@
                 <span class="astro-eyebrow">Deep-Sky &amp; Lunar Imaging Archive &bull; Full-Scale 4K Masters</span>
                 <h1>Astrophotography Gallery</h1>
                 <p>High-resolution exposures captured, calibrated, and stacked from the field. Scroll through each frame at full scale—or click and hold anywhere on a frame to inspect fine starfields, dust lanes, and craters through the protected 1:1 magnifier.</p>
+                <div class="astro-localizer-top-cta">
+                    <button type="button" class="astro-localizer-btn" data-launch-localizer>
+                        <span class="astro-localizer-btn-dot" aria-hidden="true"></span>
+                        Try 3D Astro Localizer &rarr;
+                    </button>
+                </div>
                 <div class="astro-jump-links">
                     <a href="#m101-pinwheel" class="astro-pill">M101 Pinwheel Galaxy</a>
                     <a href="#markarian-chain" class="astro-pill">Markarian's Chain</a>
@@ -126,10 +132,29 @@
             </article>
         </section>
 
+        <section class="astro-localizer-banner" aria-label="Interactive 3D Astro Localizer">
+            <div class="astro-localizer-banner-inner">
+                <span class="astro-eyebrow">Interactive 3D Cosmic Scale</span>
+                <h2>See Where These Captures Live in 3D Space</h2>
+                <p>Fly from Earth's Solar System through the Milky Way's spiral arms out to 55 million light-years away&mdash;and look back at our home galaxy from intergalactic space.</p>
+                <button type="button" class="astro-localizer-btn astro-localizer-btn-wide" data-launch-localizer>
+                    <span class="astro-localizer-btn-dot" aria-hidden="true"></span>
+                    Try 3D Astro Localizer &rarr;
+                </button>
+            </div>
+        </section>
+
         <div class="print-block-notice">
             Original Astrophotography by Trevor Johnson (TrevorSCJ / @Tmanstars). Printing and reproduction are restricted.
         </div>
     </main>
+
+    <div id="astro-localizer-modal" class="astro-localizer-modal" role="dialog" aria-modal="true" aria-label="3D Astro Localizer" hidden>
+        <div id="astro-localizer-frame-host" class="astro-localizer-frame-host"></div>
+        <button type="button" id="astro-localizer-close" class="astro-localizer-close" aria-label="Close 3D Astro Localizer">
+            &times; Back to Gallery
+        </button>
+    </div>
 
     <div id="ip-toast" class="ip-toast" role="status" aria-live="polite">
         Protected original image &mdash; &copy; TrevorSCJ @Tmanstars
@@ -251,6 +276,63 @@
                     if (loader) loader.textContent = 'Unable to load high-resolution frame.';
                 };
                 img.src = src;
+            });
+
+            // On-demand full-viewport 3D Astro Localizer overlay (zero WebGL load until clicked)
+            const modal = document.getElementById('astro-localizer-modal');
+            const frameHost = document.getElementById('astro-localizer-frame-host');
+            const closeBtn = document.getElementById('astro-localizer-close');
+            const launchButtons = document.querySelectorAll('[data-launch-localizer]');
+            const TARGET_ANCHORS = {
+                'm101': '#m101-pinwheel',
+                'markarian-chain': '#markarian-chain',
+                'ngc-7000': '#na-nebula',
+                'm16': '#eagle-nebula',
+                'lunar-surface': '#lunar-surface'
+            };
+
+            function openLocalizer() {
+                if (!modal || !frameHost) return;
+                if (!frameHost.querySelector('iframe')) {
+                    const iframe = document.createElement('iframe');
+                    iframe.src = './astro-localizer/index.html';
+                    iframe.title = '3D Astro Localizer';
+                    iframe.className = 'astro-localizer-iframe';
+                    frameHost.appendChild(iframe);
+                }
+                modal.hidden = false;
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLocalizer() {
+                if (!modal || !frameHost || modal.hidden) return;
+                modal.hidden = true;
+                frameHost.innerHTML = '';
+                document.body.style.overflow = '';
+            }
+
+            launchButtons.forEach(function (btn) {
+                btn.addEventListener('click', openLocalizer);
+            });
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeLocalizer);
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal && !modal.hidden) {
+                    closeLocalizer();
+                }
+            });
+            window.addEventListener('message', function (e) {
+                const data = e && e.data;
+                if (!data || data.type !== 'astro-localizer:inspect') return;
+                const selector = TARGET_ANCHORS[data.targetId];
+                closeLocalizer();
+                if (selector) {
+                    const targetEl = document.querySelector(selector);
+                    if (targetEl) {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
             });
         })();
     </script>
